@@ -410,6 +410,9 @@ export const zh: Dict = {
   'timeline.toolCount': '{count} 个 tool',
   'timeline.fromAgent': '（Agent 回传）',
   'timeline.waitMs': '等待 {ms}ms',
+  'timeline.delete': '删除请求',
+  'timeline.deleteConfirm': '确定删除这条请求及其事件记录吗？',
+  'timeline.deleted': '请求已删除',
 
   // ---- Inspector ----
   'inspector.pickInteraction': '选择一条交互查看详情',

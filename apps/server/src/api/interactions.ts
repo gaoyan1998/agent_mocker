@@ -12,7 +12,8 @@ import {
 import { badRequest } from '../lib/errors.js';
 import { applyManualAction } from '../services/manual-control.js';
 import { parseBody, requireInteraction } from './helpers.js';
-import { findInteractionRow } from '../repositories/interactions.js';
+import { deleteInteraction, findInteractionRow } from '../repositories/interactions.js';
+import { bumpSession, countSessionInteractions } from '../repositories/sessions.js';
 import { findProject } from '../repositories/projects.js';
 import { forwardToUpstream, resolveUpstream } from '../services/upstream-ai.js';
 
@@ -24,6 +25,13 @@ export async function registerInteractionRoutes(app: FastifyInstance): Promise<v
   app.get<{ Params: { id: string } }>('/api/interactions/:id', async (request) =>
     requireInteraction(request.params.id),
   );
+
+  app.delete<{ Params: { id: string } }>('/api/interactions/:id', async (request) => {
+    const deleted = deleteInteraction(request.params.id);
+    if (!deleted) throw badRequest('Interaction 不存在');
+    bumpSession(deleted.sessionId, countSessionInteractions(deleted.sessionId));
+    return { ok: true };
+  });
 
   app.post<{ Params: { id: string } }>('/api/interactions/:id/reply', async (request) => {
     const input = parseBody(replyActionSchema, request.body);

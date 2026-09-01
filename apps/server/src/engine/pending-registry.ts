@@ -146,6 +146,10 @@ class PendingRegistry {
     }
   }
 
+  abortInteraction(interactionId: string): void {
+    this.entries.get(interactionId)?.finish([], 'aborted');
+  }
+
   get size(): number {
     return this.entries.size;
   }

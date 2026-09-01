@@ -9,7 +9,7 @@ import type {
   ToolResultActionInput,
   UpstreamActionInput,
 } from '@agent-mock/shared';
-import { get, post } from './client';
+import { del, get, post } from './client';
 
 export interface ManualActionResult {
   ok: boolean;
@@ -20,6 +20,7 @@ export interface ManualActionResult {
 
 export const interactionApi = {
   get: (interactionId: string) => get<Interaction>(`/interactions/${interactionId}`),
+  remove: (interactionId: string) => del(`/interactions/${interactionId}`),
   reply: (interactionId: string, input: ReplyActionInput) =>
     post<ManualActionResult>(`/interactions/${interactionId}/reply`, input),
   think: (interactionId: string, input: ThinkActionInput) =>

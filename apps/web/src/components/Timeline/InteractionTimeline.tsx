@@ -1,4 +1,5 @@
-import { Badge, Empty, Skeleton, Space, Tag, theme, Typography } from 'antd';
+import { DeleteOutlined } from '@ant-design/icons';
+import { Badge, Button, Empty, Popconfirm, Skeleton, Space, Tag, theme, Tooltip, Typography } from 'antd';
 import dayjs from 'dayjs';
 import type { Interaction, InteractionEvent } from '@agent-mock/shared';
 import { EVENT_META, ModeTag, StatusTag } from '../labels';
@@ -10,6 +11,7 @@ interface TimelineProps {
   interactions: Interaction[];
   selection: { interactionId: string | null; eventId: string | null };
   onSelect: (interactionId: string, eventId: string | null) => void;
+  onDelete: (interactionId: string) => void;
   loading?: boolean;
 }
 
@@ -21,6 +23,7 @@ export function InteractionTimeline({
   interactions,
   selection,
   onSelect,
+  onDelete,
   loading,
 }: TimelineProps) {
   const t = useT();
@@ -52,11 +55,13 @@ export function InteractionTimeline({
         const events = interaction.events ?? [];
         return (
           <div key={interaction.id} style={{ width: '100%' }}>
-            <button
-              type="button"
-              onClick={() => onSelect(interaction.id, null)}
-              style={{
-                width: '100%',
+            <div style={{ display: 'flex', gap: 6, alignItems: 'stretch' }}>
+              <button
+                type="button"
+                onClick={() => onSelect(interaction.id, null)}
+                style={{
+                  flex: 1,
+                  minWidth: 0,
                 textAlign: 'left',
                 cursor: 'pointer',
                 border: `1px solid ${interactionSelected ? token.colorPrimary : token.colorBorderSecondary}`,
@@ -67,8 +72,8 @@ export function InteractionTimeline({
                 alignItems: 'center',
                 flexWrap: 'wrap',
                 gap: 12,
-              }}
-            >
+                }}
+              >
               <Badge
                 status={
                   interaction.status === 'waiting'
@@ -95,7 +100,25 @@ export function InteractionTimeline({
                   {interaction.latencyMs !== null ? ` · ${interaction.latencyMs}ms` : ''}
                 </Text>
               </span>
-            </button>
+              </button>
+              <Popconfirm
+                title={t('timeline.deleteConfirm')}
+                okText={t('common.delete')}
+                cancelText={t('common.cancel')}
+                okButtonProps={{ danger: true }}
+                onConfirm={() => onDelete(interaction.id)}
+              >
+                <Tooltip title={t('timeline.delete')}>
+                  <Button
+                    type="text"
+                    danger
+                    aria-label={t('timeline.delete')}
+                    icon={<DeleteOutlined />}
+                    onClick={(event) => event.stopPropagation()}
+                  />
+                </Tooltip>
+              </Popconfirm>
+            </div>
 
             {events.length > 0 && (
               <div

@@ -18,6 +18,7 @@ import {
   type InteractionRow,
 } from '../db/schema.js';
 import { id } from '../lib/id.js';
+import { pendingRegistry } from '../engine/pending-registry.js';
 
 export function rowToInteraction(row: InteractionRow, events?: InteractionEvent[]): Interaction {
   return {
@@ -198,6 +199,16 @@ export function listWaitingInteractions(projectId: string): Interaction[] {
 
 export function countInteractions(): number {
   return Number(db.select({ value: count() }).from(interactions).get()?.value ?? 0);
+}
+
+/** 删除单条 Interaction 及其事件，并返回所属会话 ID。 */
+export function deleteInteraction(interactionId: string): { sessionId: string } | null {
+  const existing = findInteractionRow(interactionId);
+  if (!existing) return null;
+  pendingRegistry.abortInteraction(interactionId);
+  db.delete(interactionEvents).where(eq(interactionEvents.interactionId, interactionId)).run();
+  db.delete(interactions).where(eq(interactions.id, interactionId)).run();
+  return { sessionId: existing.sessionId };
 }
 
 // ------------------------------------------------------------------- Events

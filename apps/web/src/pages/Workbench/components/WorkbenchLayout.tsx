@@ -29,6 +29,7 @@ interface Props {
     onReset: (id: string) => void;
     onRename: (id: string, name: string) => Promise<void>;
     onSelect: (interactionId: string | null, eventId?: string | null) => void;
+    onDeleteInteraction: (interactionId: string) => void;
     onApplied: () => void;
     onSessionUpdated: (session: DebugSession) => void;
 }
@@ -51,6 +52,7 @@ export function WorkbenchLayout({
                                     onReset,
                                     onRename,
                                     onSelect,
+                                    onDeleteInteraction,
                                     onApplied,
                                     onSessionUpdated,
                                 }: Props) {
@@ -92,6 +94,7 @@ export function WorkbenchLayout({
                                             interactions={interactions}
                                             selection={selection}
                                             onSelect={onSelect}
+                                            onDelete={onDeleteInteraction}
                                             loading={loading}
                                         />
                                     </div>

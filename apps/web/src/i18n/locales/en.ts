@@ -430,6 +430,9 @@ export const en: Dict = {
   'timeline.toolCount': '{count} tools',
   'timeline.fromAgent': ' (from agent)',
   'timeline.waitMs': 'waited {ms}ms',
+  'timeline.delete': 'Delete request',
+  'timeline.deleteConfirm': 'Delete this request and its event history?',
+  'timeline.deleted': 'Request deleted',
 
   // ---- Inspector ----
   'inspector.pickInteraction': 'Pick an interaction to see its details',

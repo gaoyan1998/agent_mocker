@@ -201,6 +201,7 @@ export function WorkbenchPage() {
                 }
                 onRename={(id, name) => store.renameSession(id, name)}
                 onSelect={store.select}
+                onDeleteInteraction={(id) => void run(() => store.deleteInteraction(id), t('timeline.deleted'))}
                 onApplied={() => void store.refreshInteractions()}
                 onSessionUpdated={(updated) => store.setSession(updated)}
             />

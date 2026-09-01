@@ -22,6 +22,7 @@ export interface WorkbenchState {
   refreshSessions: () => Promise<void>;
   selectSession: (sessionId: string) => Promise<void>;
   refreshInteractions: () => Promise<void>;
+  deleteInteraction: (interactionId: string) => Promise<void>;
   select: (interactionId: string | null, eventId?: string | null) => void;
   newSession: (name?: string) => Promise<DebugSession>;
   endSession: (sessionId: string) => Promise<void>;

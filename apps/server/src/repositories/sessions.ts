@@ -202,6 +202,12 @@ export function bumpSession(sessionId: string, interactionCount: number): void {
     .run();
 }
 
+export function countSessionInteractions(sessionId: string): number {
+  return Number(
+    db.select({ value: count() }).from(interactions).where(eq(interactions.sessionId, sessionId)).get()?.value ?? 0,
+  );
+}
+
 export function touchSession(sessionId: string): void {
   db.update(debugSessions)
     .set({ lastActivityAt: Date.now() })

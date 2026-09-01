@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { sessionApi } from '../../api/session';
+import { interactionApi } from '../../api/interaction';
 import { applyStreamEvent } from './events';
 import { replaceSession, sortSessions, upsertSession } from './helpers';
 import { EMPTY_SELECTION, type WorkbenchState } from './types';
@@ -70,6 +71,22 @@ export const useWorkbenchStore = create<WorkbenchState>((set, get) => ({
     if (!sessionId) return;
     const page = await sessionApi.interactions(sessionId, { limit: INTERACTION_PAGE_SIZE });
     set({ interactions: page.items });
+  },
+
+  deleteInteraction: async (interactionId) => {
+    await interactionApi.remove(interactionId);
+    set((state) => {
+      const interactions = state.interactions.filter((item) => item.id !== interactionId);
+      const selected = state.selection.interactionId === interactionId;
+      const target = interactions[interactions.length - 1] ?? null;
+      return {
+        interactions,
+        selection: selected
+          ? { interactionId: target?.id ?? null, eventId: null }
+          : state.selection,
+      };
+    });
+    await get().refreshSessions();
   },
 
   select: (interactionId, eventId = null) => set({ selection: { interactionId, eventId } }),
